@@ -1,5 +1,12 @@
+require('dotenv').config();
+
 const { MongoClient, ServerApiVersion } = require('mongodb');
-const uri = "mongodb+srv://taxOfficeAdmin:EiNGQiESwXOXh6yT@taxofficecluster.vjbpagn.mongodb.net/?appName=TaxOfficeCluster";
+const dbUser = process.env.dbUser;
+const dbPassword = process.env.dbPassword;
+if (!dbUser || !dbPassword) throw new Error('Missing DB credentials in .env');
+
+const uri = `mongodb+srv://${encodeURIComponent(dbUser)}:${encodeURIComponent(dbPassword)}@taxofficecluster.vjbpagn.mongodb.net/?appName=TaxOfficeCluster`;
+
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
 const client = new MongoClient(uri, {
   serverApi: {
@@ -17,7 +24,19 @@ async function run() {
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
 
     const db = client.db('tax_office');
-
+    // Drop all existing collections before inserting sample data
+    const existing = await db.listCollections().toArray();
+    for (const c of existing) {
+      try {
+        await db.collection(c.name).drop();
+        console.log(`Dropped collection: ${c.name}`);
+      } catch (err) {
+        // ignore if already dropped or namespace not found
+        if (err.codeName && err.codeName === 'NamespaceNotFound') continue;
+        console.warn(`Failed to drop ${c.name}:`, err.message || err);
+      }
+    }
+    
     // Insert Taxpayers
     await db.collection('taxpayers').insertMany([
       {

@@ -2,7 +2,9 @@
   "name": "tax-office-cloud-native-migration",
   "version": "1.0.0",
   "dependencies": {
-    "mongodb": "^7.0.0"
+    "dotenv": "^17.2.3",
+    "mongodb": "^7.0.0",
+    "require": "^2.4.20"
   },
   "scripts": {
     "migrate": "node dbMigration/tax_office_db.js",
